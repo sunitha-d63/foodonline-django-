@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Order #{{ order.id }} - FoodOrder{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'order_history' %}">My Orders</a></li>
+                    <li class="breadcrumb-item active">Order #{{ order.id }}</li>
+                </ol>
+            </nav>
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Order #{{ order.id }}</h1>
+                <span class="badge bg-{% if order.status == 'delivered' %}success{% elif order.status == 'cancelled' %}danger{% else %}warning{% endif %}">
+                    {{ order.get_status_display }}
+                </span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Order Items</h5>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {% for item in order.items.all %}
+                        <li class="list-group-item">
+                            <div class="row align-items-center">
+                                <div class="col-8">
+                                    <h6 class="mb-1">{{ item.menu_item.name }}</h6>
+                                    <small class="text-muted">{{ item.menu_item.description|truncatewords:10 }}</small>
+                                </div>
+                                <div class="col-2 text-center">
+                                    <span class="text-muted">x{{ item.quantity }}</span>
+                                </div>
+                                <div class="col-2 text-end">
+                                    <span>${{ item.total_price }}</span>
+                                </div>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Delivery Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Delivery Address</h6>
+                            <p>{{ order.delivery_address }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Contact Information</h6>
+                            <p>
+                                <strong>Phone:</strong> {{ order.phone }}<br>
+                                {% if order.special_instructions %}
+                                <strong>Instructions:</strong> {{ order.special_instructions }}
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal:</span>
+                        <span>₹{{ order.total_amount }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Delivery Fee:</span>
+                        <span>₹2.99</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tax (8%):</span>
+                        <span>₹{{ order.total_amount|floatformat:2|add:"0.08"|floatformat:2 }}</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-3">
+                        <strong>Total:</strong>
+                        <strong>₹{{ order.total_amount|floatformat:2|add:"2.99"|add:"0.08"|floatformat:2 }}</strong>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Restaurant Information</h5>
+                </div>
+                <div class="card-body">
+                    <h6>{{ order.restaurant.name }}</h6>
+                    <p class="mb-1">{{ order.restaurant.address }}</p>
+                    <p class="mb-0"><strong>Phone:</strong> {{ order.restaurant.phone }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

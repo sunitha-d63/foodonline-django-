@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ restaurant.name }} Menu - FoodOrder{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                    <li class="breadcrumb-item active">{{ restaurant.name }}</li>
+                </ol>
+            </nav>
+            
+            <div class="d-flex align-items-center mb-4">
+                {% if restaurant.logo %}
+                <img src="{{ restaurant.logo.url }}" alt="{{ restaurant.name }}" class="rounded me-3" style="width: 80px; height: 80px; object-fit: cover;">
+                {% endif %}
+                <div>
+                    <h1>{{ restaurant.name }}</h1>
+                    <p class="text-muted">{{ restaurant.description }}</p>
+                    <p class="mb-0"><i class="bi bi-geo-alt"></i> {{ restaurant.address }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% for category in categories %}
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="border-bottom pb-2">{{ category.name }}</h2>
+        </div>
+        
+        {% for item in category.menu_items.all %}
+        {% if item.is_available %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card menu-item-card h-100">
+                {% if item.image %}
+                <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}" style="height: 200px; object-fit: cover;">
+                {% else %}
+                <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" class="card-img-top" alt="{{ item.name }}" style="height: 200px; object-fit: cover;">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ item.name }}</h5>
+                    <p class="card-text">{{ item.description|truncatewords:15 }}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="h5 mb-0">₹{{ item.price }}</span>
+                        <a href="{% url 'add_to_cart' item.id %}" class="btn btn-primary">
+                            <i class="bi bi-cart-plus"></i> Add to Cart
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+    {% empty %}
+    <div class="row">
+        <div class="col-12">
+            <div class="alert alert-info text-center">
+                No menu items available for this restaurant.
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

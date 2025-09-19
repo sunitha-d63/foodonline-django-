@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block title %}Order Confirmation{% endblock %}
+
+{% block content %}
+<div class="container mt-5 text-center">
+    <h1>Thank You for Your Order!</h1>
+    <p>Your order code is: <strong>{{ order.order_code }}</strong></p>
+    <p>Total Amount: ₹{{ order.total_amount|floatformat:2 }}</p>
+    <a href="{% url 'home' %}" class="btn btn-primary mt-3">Back to Home</a>
+</div>
+{% endblock %}
